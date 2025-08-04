@@ -1,0 +1,266 @@
+{% extends "layout.html" %}
+
+{% block title %}Admin Dashboard - Excellence Academy{% endblock %}
+
+{% block content %}
+<!-- Admin Header -->
+<div class="admin-header py-4 bg-primary text-white">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="mb-0">
+                <i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard
+            </h1>
+            <div>
+                <a href="{{ url_for('index') }}" class="btn btn-outline-light me-2">
+                    <i class="fas fa-eye me-2"></i>View Site
+                </a>
+                <a href="{{ url_for('admin_logout') }}" class="btn btn-light">
+                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+
+    <!-- Stats Overview -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3>{{ pages|length }}</h3>
+                    <p class="mb-0">Total Pages</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3>{{ media_files|length if media_files else 0 }}</h3>
+                    <p class="mb-0">Media Files</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h3>{% if school_info %}1{% else %}0{% endif %}</h3>
+                    <p class="mb-0">School Info</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h3>Online</h3>
+                    <p class="mb-0">Website Status</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Page Management -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-file-alt me-2"></i>Page Management
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Page Title</th>
+                                    <th>Slug</th>
+                                    <th>Background</th>
+                                    <th>Last Updated</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for page in pages %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ page.title }}</strong>
+                                        {% if page.slug == 'home' %}
+                                            <span class="badge bg-primary">Homepage</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><code>{{ page.slug }}</code></td>
+                                    <td>
+                                        {% if page.background_image %}
+                                            <img src="{{ url_for('static', filename='uploads/' + page.background_image) }}" 
+                                                 class="img-thumbnail" style="width: 40px; height: 30px; object-fit: cover;">
+                                        {% else %}
+                                            <span class="text-muted">No image</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ page.updated_at.strftime('%Y-%m-%d %H:%M') if page.updated_at else 'Never' }}</td>
+                                    <td>
+                                        <a href="{{ url_for('edit_page', slug=page.slug) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </a>
+                                        {% if page.slug == 'home' %}
+                                            <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                        {% elif page.slug == 'about' %}
+                                            <a href="{{ url_for('about') }}" class="btn btn-sm btn-outline-secondary">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                        {% elif page.slug == 'contact' %}
+                                            <a href="{{ url_for('contact') }}" class="btn btn-sm btn-outline-secondary">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- School Information Preview -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-school me-2"></i>School Information Preview
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if school_info %}
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h6><strong>{{ school_info.name }}</strong></h6>
+                                <p class="mb-2"><i class="fas fa-map-marker-alt me-2"></i>{{ school_info.address }}</p>
+                                <p class="mb-2"><i class="fas fa-phone me-2"></i>{{ school_info.phone }}</p>
+                                <p class="mb-2"><i class="fas fa-envelope me-2"></i>{{ school_info.email }}</p>
+                                <p class="text-muted small">{{ school_info.description[:100] if school_info.description else 'No description available' }}{% if school_info.description and school_info.description|length > 100 %}...{% endif %}</p>
+                            </div>
+                            <div class="col-md-4">
+                                {% if school_info.logo_image %}
+                                    <img src="{{ url_for('static', filename='uploads/' + school_info.logo_image) }}" 
+                                         class="img-thumbnail" style="max-width: 100px;" alt="School Logo">
+                                {% else %}
+                                    <div class="text-muted text-center">
+                                        <i class="fas fa-image fa-3x mb-2"></i>
+                                        <p>No logo uploaded</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <a href="{{ url_for('edit_school_info') }}" class="btn btn-primary">
+                                <i class="fas fa-edit me-2"></i>Edit School Info
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-school fa-3x text-muted mb-3"></i>
+                            <h6>No school information configured</h6>
+                            <p class="text-muted">Set up your school's basic information</p>
+                            <a href="{{ url_for('edit_school_info') }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Add School Info
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    
+    <!-- Quick Actions -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-bolt me-2"></i>Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('edit_school_info') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-school me-2"></i>School Information
+                    </a>
+                    <a href="{{ url_for('manage_media') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-images me-2"></i>Media Manager
+                    </a>
+                    <a href="{{ url_for('edit_page', slug='home') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-home me-2"></i>Edit Homepage
+                    </a>
+                    <a href="{{ url_for('edit_page', slug='about') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-info-circle me-2"></i>Edit About Page
+                    </a>
+                    <a href="{{ url_for('edit_page', slug='contact') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-envelope me-2"></i>Edit Contact Page
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Media Files -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-images me-2"></i>Recent Media Files
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if media_files and media_files|length > 0 %}
+                    <div class="row">
+                        {% for media in media_files[:6] %}
+                        <div class="col-4 mb-2">
+                            {% if media.file_type == 'image' %}
+                                <img src="{{ url_for('static', filename='uploads/' + media.filename) }}" 
+                                     class="img-thumbnail" style="width: 100%; height: 60px; object-fit: cover;" 
+                                     alt="{{ media.original_filename }}">
+                            {% else %}
+                                <div class="bg-light text-center p-2 rounded">
+                                    <i class="fas fa-file"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-2">
+                        <a href="{{ url_for('manage_media') }}" class="btn btn-sm btn-outline-primary w-100">
+                            <i class="fas fa-folder-open me-2"></i>View All Media
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-images fa-2x text-muted mb-2"></i>
+                        <p class="small text-muted mb-2">No media files uploaded</p>
+                        <a href="{{ url_for('manage_media') }}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-upload me-1"></i>Upload Files
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- System Info -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>System Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <small class="text-muted">
+                    <strong>Total Pages:</strong> {{ pages|length }}<br>
+                    <strong>Media Files:</strong> {{ media_files|length if media_files else 0 }}<br>
+                    <strong>School Info:</strong> {% if school_info %}Configured{% else %}Not configured{% endif %}<br>
+                    <strong>System:</strong> Excellence Academy CMS v1.0<br>
+                    <strong>Database:</strong> PostgreSQL
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

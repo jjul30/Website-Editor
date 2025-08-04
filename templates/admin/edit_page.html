@@ -1,0 +1,112 @@
+{% extends "layout.html" %}
+
+{% block title %}Edit {{ page.title }} - Admin{% endblock %}
+
+{% block extra_head %}
+<!-- CKEditor 5 -->
+<script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="fas fa-edit me-2"></i>Edit {{ page.title }}
+    </h1>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Page Content Editor</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        {{ form.title.label(class="form-label") }}
+                        {{ form.title(class="form-control" + (" is-invalid" if form.title.errors else "")) }}
+                        {% for error in form.title.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.content.label(class="form-label") }}
+                        {{ form.content(class="form-control" + (" is-invalid" if form.content.errors else ""), rows="15") }}
+                        {% for error in form.content.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.background_image.label(class="form-label") }}
+                        {{ form.background_image(class="form-control" + (" is-invalid" if form.background_image.errors else "")) }}
+                        {% for error in form.background_image.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                        {% if page.background_image %}
+                        <div class="mt-2">
+                            <img src="{{ url_for('static', filename='uploads/' + page.background_image) }}" 
+                                 class="img-thumbnail" style="max-height: 100px;" alt="Current background">
+                            <small class="text-muted d-block">Current background image</small>
+                        </div>
+                        {% endif %}
+                        <div class="form-text">Leave empty to keep current image. Supported: JPG, PNG, GIF</div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        {{ form.submit(class="btn btn-primary") }}
+                        {% if page.slug %}
+                            {% if page.slug == 'home' %}
+                                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-eye me-2"></i>Preview Page
+                                </a>
+                            {% elif page.slug == 'about' %}
+                                <a href="{{ url_for('about') }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-eye me-2"></i>Preview Page
+                                </a>
+                            {% elif page.slug == 'contact' %}
+                                <a href="{{ url_for('contact') }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-eye me-2"></i>Preview Page
+                                </a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    ClassicEditor
+        .create(document.querySelector('#content'), {
+            toolbar: [
+                'heading', '|',
+                'bold', 'italic', 'link', '|',
+                'bulletedList', 'numberedList', '|',
+                'outdent', 'indent', '|',
+                'blockQuote', 'insertTable', '|',
+                'undo', 'redo'
+            ],
+            heading: {
+                options: [
+                    { model: 'paragraph', title: 'Paragraph', class: 'ck-heading_paragraph' },
+                    { model: 'heading1', view: 'h1', title: 'Heading 1', class: 'ck-heading_heading1' },
+                    { model: 'heading2', view: 'h2', title: 'Heading 2', class: 'ck-heading_heading2' },
+                    { model: 'heading3', view: 'h3', title: 'Heading 3', class: 'ck-heading_heading3' }
+                ]
+            }
+        })
+        .catch(error => {
+            console.error(error);
+        });
+</script>
+{% endblock %}

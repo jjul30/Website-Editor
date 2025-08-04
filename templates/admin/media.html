@@ -1,0 +1,129 @@
+{% extends "layout.html" %}
+
+{% block title %}Media Manager - Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="fas fa-images me-2"></i>Media Manager
+    </h1>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+    </a>
+</div>
+
+<div class="row">
+    <!-- Upload Form -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-upload me-2"></i>Upload New File
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        {{ form.file.label(class="form-label") }}
+                        {{ form.file(class="form-control" + (" is-invalid" if form.file.errors else "")) }}
+                        {% for error in form.file.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                        <div class="form-text">Supported: JPG, PNG, GIF, PDF, DOC, DOCX (Max 16MB)</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.description.label(class="form-label") }}
+                        {{ form.description(class="form-control" + (" is-invalid" if form.description.errors else ""), rows="3") }}
+                        {% for error in form.description.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Media Gallery -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-folder me-2"></i>Media Files
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if media_files %}
+                    <div class="row">
+                        {% for media in media_files %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card media-thumbnail">
+                                {% if media.file_type == 'image' %}
+                                <img src="{{ url_for('static', filename='uploads/' + media.filename) }}" 
+                                     class="card-img-top" style="height: 150px; object-fit: cover;" 
+                                     alt="{{ media.original_filename }}">
+                                {% else %}
+                                <div class="card-img-top d-flex align-items-center justify-content-center bg-light" style="height: 150px;">
+                                    {% if media.file_type == 'document' %}
+                                        <i class="fas fa-file-pdf fa-3x text-danger"></i>
+                                    {% else %}
+                                        <i class="fas fa-file fa-3x text-secondary"></i>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                                <div class="card-body">
+                                    <h6 class="card-title">{{ media.original_filename }}</h6>
+                                    {% if media.description %}
+                                    <p class="card-text small">{{ media.description }}</p>
+                                    {% endif %}
+                                    <p class="card-text">
+                                        <small class="text-muted">
+                                            <i class="fas fa-calendar me-1"></i>{{ media.upload_date.strftime('%Y-%m-%d') }}
+                                        </small>
+                                    </p>
+                                    <button class="btn btn-sm btn-outline-primary" 
+                                            onclick="copyToClipboard('{{ url_for('static', filename='uploads/' + media.filename) }}')">
+                                        <i class="fas fa-copy me-1"></i>Copy URL
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-images fa-3x text-muted mb-3"></i>
+                        <h5>No media files uploaded yet</h5>
+                        <p class="text-muted">Upload your first file using the form on the left.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function() {
+        // Show temporary success message
+        const toast = document.createElement('div');
+        toast.className = 'alert alert-success position-fixed';
+        toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999;';
+        toast.innerHTML = '<i class="fas fa-check me-2"></i>URL copied to clipboard!';
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.remove();
+        }, 2000);
+    });
+}
+</script>
+{% endblock %}
